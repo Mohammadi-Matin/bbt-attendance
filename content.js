@@ -6,7 +6,7 @@
 
   const clean = t => t.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ')
     .replace(/[!؟?,،🌹🙏❤️]/gu, '').replace(/\s+/g, ' ').trim();
-  const isDot = t => /^[.\u06D4•·]+$/.test(t);
+  const isDot = t => /^[.\u06D4•·∙●‧・．*+-]+$/.test(t);
   const matches = (rule, text) => rule.phrases.split(/[,،\n]/).map(clean).filter(Boolean)
     .some(p => isDot(p) ? isDot(text) : p === text);
 
@@ -51,7 +51,8 @@
       seen.add(el);
       const now = Date.now();
       if (!cfg.enabled || now - startedAt < 20000) return;
-      const text = clean(el.textContent);
+      // فهرست خالی (گلوله بدون متن) هم نقطه حساب می‌شود
+      const text = clean(el.textContent) || (el.querySelector('li') ? '.' : '');
       const i = cfg.rules.findIndex(r => r.on && r.reply && matches(r, text));
       if (i < 0) return;
       hits[i] = (hits[i] || []).filter(t => now - t < cfg.windowSec * 1000);
@@ -67,6 +68,7 @@
   if (window.Notification) Notification.requestPermission();
 })();
 
+// نشانگر وضعیت گوشه صفحه
 (() => {
   const badge = document.createElement('div');
   badge.dir = 'rtl';
@@ -80,7 +82,7 @@
     const list = document.querySelectorAll('[data-test="chatUserMessageText"], [data-test="messageContent"]');
     const input = document.querySelector('#message-input');
     const ok = enabled && list.length && input;
-    const lastText = list.length ? list[list.length - 1].textContent.trim().slice(0, 30) : '---';
+    const lastText = list.length ? (list[list.length - 1].textContent.trim().slice(0, 30) || (list[list.length - 1].querySelector('li') ? '• (نقطه)' : '---')) : '---';
     badge.style.background = !enabled ? '#666' : ok ? '#17803d' : '#b45309';
     badge.textContent = (enabled ? 'دستیار فعال' : 'دستیار خاموش')
       + '\nپیام‌های دیده‌شده: ' + list.length
