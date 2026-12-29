@@ -2,20 +2,20 @@
   const MSG = '[data-test="chatUserMessageText"], [data-test="messageContent"]';
   const seen = new WeakSet();
   const startedAt = Date.now();
-  let cfg = DEFAULTS, hits = {}, last = {}, timer;
+  let cfg = upgrade({ ...DEFAULTS }), hits = {}, last = {}, timers = {};
 
   const clean = t => t.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ')
-    .replace(/[!؟?,،🌹🙏❤️]/gu, '').replace(/\s+/g, ' ').trim();
-  const isDot = t => /^[.\u06D4•·∙●‧・．*+-]+$/.test(t);
+    .replace(/[!؟?,،🌹🙏❤️]/gu, '').replace(/[＋➕]/g, '+').replace(/^\++$/, '+').replace(/\s+/g, ' ').trim().replace(/^\++$/, '+');
+  const isDot = t => /^[.\u06D4•·∙●‧・．]+$/.test(t);
   const matches = (rule, text) => rule.phrases.split(/[,،\n]/).map(clean).filter(Boolean)
     .some(p => isDot(p) ? isDot(text) : p === text);
 
-  chrome.storage.local.get(DEFAULTS, v => { cfg = v; });
+  chrome.storage.local.get(DEFAULTS, v => { cfg = upgrade(v); });
   chrome.storage.onChanged.addListener(changes => {
     if (Object.keys(changes).every(k => k === 'lang' || k === 'theme')) return;
-    clearTimeout(timer);
+    Object.values(timers).forEach(clearTimeout);
     hits = {}; last = {};
-    chrome.storage.local.get(DEFAULTS, v => { cfg = v; });
+    chrome.storage.local.get(DEFAULTS, v => { cfg = upgrade(v); });
   });
 
   function beep() {
@@ -37,13 +37,16 @@
     setTimeout(() => button.click(), 500);
   }
 
-  function trigger(rule) {
+  const opt = (rule, k) => Number(rule[k] ?? cfg[k]);
+
+  function trigger(rule, i) {
     if (cfg.sound) beep();
     if (window.Notification && Notification.permission === 'granted') new Notification('تشخیص داده شد: ' + rule.reply);
     if (!cfg.autoSend) return;
-    clearTimeout(timer);
-    const delay = cfg.delayMin + Math.random() * Math.max(0, cfg.delayMax - cfg.delayMin);
-    timer = setTimeout(() => send(rule.reply), delay * 1000);
+    clearTimeout(timers[i]);
+    const min = opt(rule, 'delayMin');
+    const delay = min + Math.random() * Math.max(0, opt(rule, 'delayMax') - min);
+    timers[i] = setTimeout(() => send(rule.reply), delay * 1000);
   }
 
   new MutationObserver(() => {
@@ -53,15 +56,15 @@
       const now = Date.now();
       if (!cfg.enabled || now - startedAt < 20000) return;
       // فهرست خالی (گلوله بدون متن) هم نقطه حساب می‌شود
-      const text = clean(el.textContent) || (el.querySelector('li') ? '.' : '');
+      const text = clean(el.textContent) || (el.querySelector('li') ? '+' : '');
       const i = cfg.rules.findIndex(r => r.on && r.reply && matches(r, text));
       if (i < 0) return;
-      hits[i] = (hits[i] || []).filter(t => now - t < cfg.windowSec * 1000);
+      hits[i] = (hits[i] || []).filter(t => now - t < opt(cfg.rules[i], 'windowSec') * 1000);
       hits[i].push(now);
-      if (hits[i].length >= cfg.threshold && now - (last[i] || 0) > cfg.cooldownMin * 60000) {
+      if (hits[i].length >= opt(cfg.rules[i], 'threshold') && now - (last[i] || 0) > opt(cfg.rules[i], 'cooldownMin') * 60000) {
         last[i] = now;
         hits[i] = [];
-        trigger(cfg.rules[i]);
+        trigger(cfg.rules[i], i);
       }
     });
   }).observe(document.body, { childList: true, subtree: true });
@@ -84,7 +87,7 @@
     const list = document.querySelectorAll('[data-test="chatUserMessageText"], [data-test="messageContent"]');
     const input = document.querySelector('#message-input');
     const ok = enabled && list.length && input;
-    const lastText = list.length ? (list[list.length - 1].textContent.trim().slice(0, 30) || (list[list.length - 1].querySelector('li') ? '• (dot)' : '---')) : '---';
+    const lastText = list.length ? (list[list.length - 1].textContent.trim().slice(0, 30) || (list[list.length - 1].querySelector('li') ? '+' : '---')) : '---';
     badge.style.background = !enabled ? '#666' : ok ? '#17803d' : '#b45309';
     badge.textContent = (enabled ? (en ? 'Buddy on' : 'دستیار فعال') : (en ? 'Buddy off' : 'دستیار خاموش'))
       + (en ? '\nMessages seen: ' : '\nپیام‌های دیده‌شده: ') + list.length
