@@ -1,13 +1,36 @@
 {
   "manifest_version": 3,
-  "name": "Echo",
-  "version": "5.0",
-  "permissions": ["storage"],
-  "action": { "default_popup": "popup.html", "default_title": "تنظیمات" },
-  "content_scripts": [{
-    "matches": ["*://*/html5client/*"],
-    "js": ["defaults.js", "content.js"],
-    "all_frames": true,
-    "run_at": "document_idle"
-  }]
+  "name": "Classy",
+  "version": "6.1",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Classy",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*/html5client/*"
+      ],
+      "js": [
+        "defaults.js",
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "description": "حواسم به کلاسه · Watching your class"
 }

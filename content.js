@@ -102,7 +102,7 @@
     const ok = enabled && list.length && input;
     const lastText = list.length ? (list[list.length - 1].textContent.trim().slice(0, 30) || (list[list.length - 1].querySelector('li') ? '+' : '---')) : '---';
     badge.style.background = !enabled ? '#666' : ok ? '#17803d' : '#b45309';
-    badge.textContent = (enabled ? (en ? 'Echo on' : 'اکو روشن') : (en ? 'Echo off' : 'اکو خاموش'))
+    badge.textContent = (enabled ? (en ? 'Watching your class' : 'حواسم به کلاسه') : (en ? 'Paused' : 'متوقف'))
       + (en ? '\nMessages seen: ' : '\nپیام‌های دیده‌شده: ') + list.length
       + (en ? '\nLast: ' : '\nآخرین پیام: ') + lastText
       + (en ? '\nChat box: ' : '\nکادر چت: ') + (input ? (en ? 'found' : 'پیدا شد') : (en ? 'not found' : 'پیدا نشد'));

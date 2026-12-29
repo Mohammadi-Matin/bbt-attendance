@@ -1,10 +1,10 @@
 const TEXT = {
-  en: { title: 'Echo', sub: 'Follows your class chat', lastN: 'Check last N messages', enabled: 'Extension on', autoSend: 'Auto send (off = alert only)', sound: 'Alert sound',
+  en: { title: 'Watching your class', lastN: 'Check last N messages', enabled: 'Extension on', autoSend: 'Auto send (off = alert only)', sound: 'Alert sound',
     main: 'Main settings', messages: 'Messages', threshold: 'Messages needed', windowSec: 'Within (seconds)',
     cooldownMin: 'Cooldown (minutes)', delayMin: 'Min delay (seconds)', delayMax: 'Max delay (seconds)',
     on: 'Active', phrases: 'If they write', reply: 'Send', advanced: 'Custom settings for this message',
     hint: 'Empty = main setting. N is never below messages needed.', del: 'Delete', add: '+ New message', save: 'Save settings', saved: 'Saved ✓' },
-  fa: { title: 'اکو', sub: 'همراه چت کلاس', lastN: 'بررسی n پیام اخیر', enabled: 'افزونه فعال', autoSend: 'ارسال خودکار (خاموش = فقط هشدار)', sound: 'صدای هشدار',
+  fa: { title: 'حواسم به کلاسه', lastN: 'بررسی n پیام اخیر', enabled: 'افزونه فعال', autoSend: 'ارسال خودکار (خاموش = فقط هشدار)', sound: 'صدای هشدار',
     main: 'تنظیمات اصلی', messages: 'پیام‌ها', threshold: 'حداقل تعداد پیام', windowSec: 'در بازه (ثانیه)',
     cooldownMin: 'فاصله تا بعدی (دقیقه)', delayMin: 'کمترین مکث (ثانیه)', delayMax: 'بیشترین مکث (ثانیه)',
     on: 'فعال', phrases: 'اگر نوشتند', reply: 'بفرست', advanced: 'تنظیمات جزئی این پیام',
@@ -68,7 +68,23 @@ chrome.storage.local.get(DEFAULTS, stored => {
 });
 
 $('#lang').onclick = () => { lang = lang === 'en' ? 'fa' : 'en'; $('#status').textContent = ''; paint(); chrome.storage.local.set({ lang }); };
-$('#theme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; paint(); chrome.storage.local.set({ theme }); };
+$('#theme').onclick = () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  chrome.storage.local.set({ theme });
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return paint();
+  // دایره‌ای از مرکز دکمه تا دورترین گوشه صفحه
+  const b = $('#theme').getBoundingClientRect();
+  const x = b.left + b.width / 2, y = b.top + b.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const root = document.documentElement;
+  root.classList.add('switching');
+  const transition = document.startViewTransition(paint);
+  transition.ready.then(() => root.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+    { duration: 650, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
+  ));
+  transition.finished.finally(() => root.classList.remove('switching'));
+};
 $('#add').onclick = () => addRule();
 $('#save').onclick = () => {
   const cfg = { plusAdded: true };
