@@ -66,3 +66,25 @@
 
   if (window.Notification) Notification.requestPermission();
 })();
+
+(() => {
+  const badge = document.createElement('div');
+  badge.dir = 'rtl';
+  badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;padding:6px 10px;border-radius:8px;color:#fff;font:12px Tahoma;pointer-events:none;white-space:pre';
+  document.body.append(badge);
+  let enabled = true;
+  const load = () => chrome.storage.local.get({ enabled: true }, v => { enabled = v.enabled; });
+  load();
+  chrome.storage.onChanged.addListener(load);
+  setInterval(() => {
+    const list = document.querySelectorAll('[data-test="chatUserMessageText"], [data-test="messageContent"]');
+    const input = document.querySelector('#message-input');
+    const ok = enabled && list.length && input;
+    const lastText = list.length ? list[list.length - 1].textContent.trim().slice(0, 30) : '---';
+    badge.style.background = !enabled ? '#666' : ok ? '#17803d' : '#b45309';
+    badge.textContent = (enabled ? 'دستیار فعال' : 'دستیار خاموش')
+      + '\nپیام‌های دیده‌شده: ' + list.length
+      + '\nآخرین پیام: ' + lastText
+      + '\nکادر چت: ' + (input ? 'پیدا شد' : 'پیدا نشد');
+  }, 2000);
+})();
