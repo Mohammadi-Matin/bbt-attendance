@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5fa;--card:#fff;--fg:#17202e;--line:#d8deea;--accent:#0f70d7}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1525;--card:#15233a;--fg:#e8eef8;--line:#2a3c5a}}
+body{width:360px;margin:0;padding:12px;background:var(--bg);color:var(--fg);font:13px Tahoma,sans-serif}
+h1{font-size:16px;margin:0 0 10px}
+section,.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px}
+input[type=number]{width:70px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.rule label input:not([type=checkbox]){flex:1;max-width:240px}
+button{cursor:pointer}
+#save{width:100%;background:var(--accent);color:#fff;border:0;padding:10px;margin-top:8px}
+#status{text-align:center;min-height:18px}
+</style>
+<h1>⚡ دستیار کلاس</h1>
+<section>
+  <label>افزونه فعال باشد <input type="checkbox" id="enabled"></label>
+  <label>ارسال خودکار (خاموش = فقط هشدار) <input type="checkbox" id="autoSend"></label>
+  <label>صدای هشدار <input type="checkbox" id="sound"></label>
+</section>
+<section>
+  <label>حداقل تعداد پیام <input type="number" id="threshold" min="1"></label>
+  <label>در بازه (ثانیه) <input type="number" id="windowSec" min="5"></label>
+  <label>فاصله تا واکنش بعدی (دقیقه) <input type="number" id="cooldownMin" min="1"></label>
+  <label>کمترین مکث (ثانیه) <input type="number" id="delayMin" min="0"></label>
+  <label>بیشترین مکث (ثانیه) <input type="number" id="delayMax" min="0"></label>
+</section>
+<div id="rules"></div>
+<button id="add">+ پیام جدید</button>
+<button id="save">ذخیره تنظیمات</button>
+<div id="status"></div>
+<script src="defaults.js"></script>
+<script src="popup.js"></script>
+</html>
