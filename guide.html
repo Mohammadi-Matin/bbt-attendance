@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classy | آموزش استفاده</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#101a24;--fg:#e9e6dd;--muted:#9aa3a8;--line:#2b3945;--paper:#f4f6f8;--a:#66d39a}
+:root.light{--bg:#f6f3ea;--fg:#1b2730;--muted:#5f6a70;--line:#d9d3c3;--paper:#fff;--a:#2f9e6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/2 Vazirmatn,Tahoma,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 22px 48px}
+nav{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+nav img{width:30px}nav b{flex:1}nav a{color:var(--a);text-decoration:none}
+button{font:inherit;cursor:pointer;background:none;color:var(--fg);border:1px solid var(--line);border-radius:6px;width:38px;height:38px}
+h1{font-size:30px;margin:32px 0 12px;animation:up .6s both}
+.demo{border:1px solid var(--line);border-radius:14px;padding:18px}
+.bubbles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.bubbles span{padding:2px 16px;border-radius:12px;border:1px solid var(--line);opacity:0;transform:translateY(14px) scale(.6);transition:.4s cubic-bezier(.3,1.8,.5,1)}
+.bubbles .show{opacity:1;transform:none}
+.bubbles .me{background:var(--a);color:#08231a;border-color:var(--a);font-weight:700}
+.bar{height:6px;margin:16px 0 4px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--a);transition:width .5s}
+#state{display:block;text-align:center;color:var(--muted)}
+.step{display:flex;gap:14px;align-items:center;margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;opacity:0;transform:translateX(-30px);transition:.6s}
+.step.show{opacity:1;transform:none}
+.step b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--a);color:#08231a}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline:10px 4px;animation:pulse 1.4s infinite}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.5}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+  <nav><img src="icon.png" alt=""><b>Classy</b><a href="index.html">بازگشت</a><button id="theme" aria-label="تغییر تم">☀</button></nav>
+  <h1>آموزش استفاده</h1>
+  <div class="demo" aria-hidden="true">
+    <div class="bubbles"><span>حاضر</span><span>حاضر</span><span>حاضر</span><span>حاضر</span><span>حاضر</span><span class="me">حاضر ✓</span></div>
+    <div class="bar"><i></i></div>
+    <small id="state" style="display:block"></small>
+  </div>
+  <div class="step"><b>۱</b><div>وارد کلاس شو و گپ عمومی را باز بگذار.</div></div>
+  <div class="step"><b>۲</b><div>روی آیکن Classy بزن. با دکمه «فا» پنل فارسی می‌شود.</div></div>
+  <div class="step"><b>۳</b><div>پیام‌ها و جواب‌ها را تنظیم کن و «ذخیره تنظیمات» را بزن. مثلاً برای حضور: اگر نوشتند «حاضر»، بفرست «حاضر».</div></div>
+  <div class="step"><b>۴</b><div>کادر پیام را خالی بگذار. وقتی ۵ پیام مشابه در یک دقیقه بیاید، Classy خبرت می‌کند و جواب را می‌فرستد.</div></div>
+  <div class="step"><b>۵</b><div>کادر گوشه صفحه:<br><span class="dot" style="background:#17803d"></span>آماده<span class="dot" style="background:#b45309"></span>چت پیدا نشد<span class="dot" style="background:#666"></span>متوقف</div></div>
+</main>
+<script>
+const b = document.getElementById('theme'), root = document.documentElement;
+const apply = light => { root.classList.toggle('light', light); b.textContent = light ? '☾' : '☀'; };
+try { apply(localStorage.getItem('theme') === 'light'); } catch {}
+b.onclick = () => {
+  const flip = () => {
+    apply(!root.classList.contains('light'));
+    try { localStorage.setItem('theme', root.classList.contains('light') ? 'light' : 'dark'); } catch {}
+  };
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return flip();
+  const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(flip).ready.then(() => root.animate(
+    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+    { duration: 700, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }));
+};
+
+const items = [...document.querySelectorAll('.bubbles span')], fill = document.querySelector('.bar i'), state = document.getElementById('state');
+let n = 0;
+function tick() {
+  items.forEach((el, i) => el.classList.toggle('show', i < n));
+  fill.style.width = Math.min(n, 5) * 20 + '%';
+  state.textContent = n > 5 ? 'ارسال شد' : n === 5 ? 'تشخیص داده شد!' : 'در حال شمردن پیام‌ها…';
+  n = (n + 1) % 9;
+}
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) n = 6;
+else setInterval(tick, 700);
+tick();
+const io = new IntersectionObserver(list => list.forEach(e => e.isIntersecting && e.target.classList.add('show')));
+document.querySelectorAll('.step').forEach((el, i) => { el.style.transitionDelay = i * .12 + 's'; io.observe(el); });
+</script>
+</html>
