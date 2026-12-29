@@ -3,28 +3,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Classy | حواسم به کلاسه</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800&display=swap">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap">
 <style>
-body{margin:0;font:16px/2 Vazirmatn,Tahoma,sans-serif;background:radial-gradient(circle at top,#17463a,#0a1623 60%) fixed #0a1623;color:#edf4fa}
-main{max-width:560px;margin:auto;padding:56px 20px;text-align:center}
-img{width:96px;filter:drop-shadow(0 0 24px #66d39a88)}
-h1{font-size:34px;margin:16px 0 4px}p{color:#a9bdd0}
-a{display:inline-block;margin:16px 0 32px;padding:12px 34px;border-radius:14px;background:#66d39a;color:#062417;font-weight:800;text-decoration:none}
-ol{text-align:right;background:#12243a;border:1px solid #223a56;border-radius:18px;padding:18px 40px}
-code{direction:ltr;unicode-bidi:isolate}
+:root{--bg:#101a24;--fg:#e9e6dd;--muted:#9aa3a8;--line:#2b3945;--paper:#f4f6f8;--a:#66d39a}
+:root.light{--bg:#f6f3ea;--fg:#1b2730;--muted:#5f6a70;--line:#d9d3c3;--paper:#fff;--a:#2f9e6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/2 Vazirmatn,Tahoma,sans-serif}
+main{max-width:860px;margin:auto;padding:24px 22px}
+nav{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+nav img{width:30px}nav b{flex:1}
+button{font:inherit;cursor:pointer;background:none;color:var(--fg);border:1px solid var(--line);border-radius:6px;width:38px;height:38px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;padding:56px 0}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.5;margin:0 0 10px}
+p{color:var(--muted);margin:0 0 26px}
+.btn{display:inline-block;padding:10px 26px;border-radius:6px;background:var(--a);color:#08231a;font-weight:700;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.chat{background:var(--paper);color:#27333d;border:1px solid var(--line);border-radius:10px;padding:14px;transform:rotate(-1.2deg)}
+.msg{display:flex;gap:10px;margin:8px 0;animation:in .4s both}
+.msg i{flex:none;width:30px;height:30px;border-radius:50%;background:#2c4a8a}
+.msg b{display:block;font-size:12px;line-height:1.6}
+.msg span{display:block;background:#eef1f4;border-radius:8px;padding:0 12px;min-width:150px}
+.msg:nth-child(2){animation-delay:.7s}.msg:nth-child(2) i{background:#6b2c8a}
+.msg:nth-child(3){animation-delay:1.4s}
+.msg.me{animation-delay:2.8s}.msg.me i{background:#1f8a5b}.msg.me span{background:#d9f3e6}
+h2{font-size:18px;border-top:1px solid var(--line);padding-top:28px}
+ol{padding-inline-start:22px}li{margin:4px 0}code{direction:ltr;unicode-bidi:isolate}
+small{display:block;color:var(--muted);margin:32px 0}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media(max-width:640px){.hero{grid-template-columns:1fr;padding:34px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* موشن */
+h1{width:fit-content;background:linear-gradient(var(--a),var(--a)) right bottom/0 4px no-repeat;animation:line .8s .5s ease-out forwards}
+.msg i{animation:pop .5s cubic-bezier(.3,1.8,.5,1) both;animation-delay:inherit}
+.me span{display:grid}.me em{grid-area:1/1;font-style:normal}
+.typing{display:flex;align-items:center;gap:4px;animation:hide 0s 4s forwards}
+.typing u{width:6px;height:6px;border-radius:50%;background:#1f8a5b;animation:hop .6s infinite alternate}
+.typing u:nth-child(2){animation-delay:.2s}.typing u:nth-child(3){animation-delay:.4s}
+.sent{animation:in .35s 4s both}
+.chat{animation:sway 7s ease-in-out infinite alternate}
+@keyframes line{to{background-size:100% 4px}}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes hop{to{transform:translateY(-4px);opacity:.4}}
+@keyframes hide{to{visibility:hidden}}
+@keyframes sway{to{transform:rotate(.4deg) translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}h1{background-size:100% 4px}.typing{display:none}}
 </style>
 <main>
-  <img src="icon.png" alt="Classy">
-  <h1>حواسم به کلاسه</h1>
-  <p>افزونه کروم و Edge برای چت کلاس BigBlueButton: وقتی چند نفر یک پیام بفرستند، خبرت می‌کند یا همان را می‌فرستد.</p>
-  <a href="classy.zip" download>دانلود Classy</a>
-  <ol>
-    <li>فایل zip را Extract کن.</li>
-    <li>آدرس <code>chrome://extensions</code> را باز کن.</li>
-    <li>گزینه Developer mode را روشن کن.</li>
-    <li>دکمه Load unpacked را بزن و پوشه classy را انتخاب کن.</li>
-    <li>صفحه کلاس را رفرش کن.</li>
-  </ol>
-  <p>ارسال خودکار حضور ممکن است طبق قوانین دانشگاهت تخلف باشد. مسئولیت استفاده با خودت است.</p>
+  <nav><img src="icon.png" alt=""><b>Classy</b><button id="theme" aria-label="تغییر تم">☀</button></nav>
+  <section class="hero">
+    <div>
+      <h1>حواسم به کلاسه</h1>
+      <p>وقتی در چت کلاس BigBlueButton حضور و غیاب شروع شود، خبرت می‌کند.</p>
+      <a class="btn" href="classy.zip" download>دانلود برای کروم و Edge</a>
+    </div>
+    <div class="chat" aria-hidden="true"><div class="msg"><i></i><div><b>سارا</b><span>حاضر</span></div></div><div class="msg"><i></i><div><b>امیر</b><span>منم حاضرم</span></div></div><div class="msg"><i></i><div><b>نگار</b><span>استاد منم هستم</span></div></div><div class="msg me"><i></i><div><b>تو</b><span><em class="typing"><u></u><u></u><u></u></em><em class="sent">حاضر ✓</em></span></div></div></div>
+  </section>
+  <h2>نصب</h2>
+    <ol>
+      <li>فایل دانلودشده را Extract کن.</li>
+      <li>آدرس <code>chrome://extensions</code> را باز کن.</li>
+      <li>گزینه Developer mode را روشن کن.</li>
+      <li>دکمه Load unpacked را بزن و پوشه <code>classy</code> را انتخاب کن.</li>
+      <li>صفحه کلاس را رفرش کن.</li>
+    </ol>
+  <small>ارسال خودکار حضور ممکن است طبق قوانین دانشگاهت تخلف باشد. مسئولیت استفاده با خودت است.</small>
 </main>
+<script>
+const b = document.getElementById('theme'), root = document.documentElement;
+b.onclick = () => {
+  const flip = () => b.textContent = root.classList.toggle('light') ? '☾' : '☀';
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return flip();
+  const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(flip).ready.then(() => root.animate(
+    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+    { duration: 700, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }));
+};
+</script>
 </html>
