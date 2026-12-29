@@ -11,7 +11,8 @@
     .some(p => isDot(p) ? isDot(text) : p === text);
 
   chrome.storage.local.get(DEFAULTS, v => { cfg = v; });
-  chrome.storage.onChanged.addListener(() => {
+  chrome.storage.onChanged.addListener(changes => {
+    if (Object.keys(changes).every(k => k === 'lang' || k === 'theme')) return;
     clearTimeout(timer);
     hits = {}; last = {};
     chrome.storage.local.get(DEFAULTS, v => { cfg = v; });
@@ -74,19 +75,20 @@
   badge.dir = 'rtl';
   badge.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;padding:6px 10px;border-radius:8px;color:#fff;font:12px Tahoma;pointer-events:none;white-space:pre';
   document.body.append(badge);
-  let enabled = true;
-  const load = () => chrome.storage.local.get({ enabled: true }, v => { enabled = v.enabled; });
+  let enabled = true, en = true;
+  const load = () => chrome.storage.local.get({ enabled: true, lang: 'en' }, v => { enabled = v.enabled; en = v.lang === 'en'; });
   load();
   chrome.storage.onChanged.addListener(load);
   setInterval(() => {
+    badge.dir = en ? 'ltr' : 'rtl';
     const list = document.querySelectorAll('[data-test="chatUserMessageText"], [data-test="messageContent"]');
     const input = document.querySelector('#message-input');
     const ok = enabled && list.length && input;
-    const lastText = list.length ? (list[list.length - 1].textContent.trim().slice(0, 30) || (list[list.length - 1].querySelector('li') ? '• (نقطه)' : '---')) : '---';
+    const lastText = list.length ? (list[list.length - 1].textContent.trim().slice(0, 30) || (list[list.length - 1].querySelector('li') ? '• (dot)' : '---')) : '---';
     badge.style.background = !enabled ? '#666' : ok ? '#17803d' : '#b45309';
-    badge.textContent = (enabled ? 'دستیار فعال' : 'دستیار خاموش')
-      + '\nپیام‌های دیده‌شده: ' + list.length
-      + '\nآخرین پیام: ' + lastText
-      + '\nکادر چت: ' + (input ? 'پیدا شد' : 'پیدا نشد');
+    badge.textContent = (enabled ? (en ? 'Buddy on' : 'دستیار فعال') : (en ? 'Buddy off' : 'دستیار خاموش'))
+      + (en ? '\nMessages seen: ' : '\nپیام‌های دیده‌شده: ') + list.length
+      + (en ? '\nLast: ' : '\nآخرین پیام: ') + lastText
+      + (en ? '\nChat box: ' : '\nکادر چت: ') + (input ? (en ? 'found' : 'پیدا شد') : (en ? 'not found' : 'پیدا نشد'));
   }, 2000);
 })();
