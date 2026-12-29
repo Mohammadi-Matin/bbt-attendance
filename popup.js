@@ -1,23 +1,24 @@
 const TEXT = {
-  en: { title: 'Class Buddy', enabled: 'Extension on', autoSend: 'Auto send (off = alert only)', sound: 'Alert sound',
+  en: { title: 'Echo', sub: 'Follows your class chat', lastN: 'Check last N messages', enabled: 'Extension on', autoSend: 'Auto send (off = alert only)', sound: 'Alert sound',
     main: 'Main settings', messages: 'Messages', threshold: 'Messages needed', windowSec: 'Within (seconds)',
     cooldownMin: 'Cooldown (minutes)', delayMin: 'Min delay (seconds)', delayMax: 'Max delay (seconds)',
     on: 'Active', phrases: 'If they write', reply: 'Send', advanced: 'Custom settings for this message',
-    hint: 'Empty = use main settings', del: 'Delete', add: '+ New message', save: 'Save settings', saved: 'Saved ✓' },
-  fa: { title: 'دستیار کلاس', enabled: 'افزونه فعال', autoSend: 'ارسال خودکار (خاموش = فقط هشدار)', sound: 'صدای هشدار',
+    hint: 'Empty = main setting. N is never below messages needed.', del: 'Delete', add: '+ New message', save: 'Save settings', saved: 'Saved ✓' },
+  fa: { title: 'اکو', sub: 'همراه چت کلاس', lastN: 'بررسی n پیام اخیر', enabled: 'افزونه فعال', autoSend: 'ارسال خودکار (خاموش = فقط هشدار)', sound: 'صدای هشدار',
     main: 'تنظیمات اصلی', messages: 'پیام‌ها', threshold: 'حداقل تعداد پیام', windowSec: 'در بازه (ثانیه)',
     cooldownMin: 'فاصله تا بعدی (دقیقه)', delayMin: 'کمترین مکث (ثانیه)', delayMax: 'بیشترین مکث (ثانیه)',
     on: 'فعال', phrases: 'اگر نوشتند', reply: 'بفرست', advanced: 'تنظیمات جزئی این پیام',
-    hint: 'خالی = همان تنظیمات اصلی', del: 'حذف', add: '+ پیام جدید', save: 'ذخیره تنظیمات', saved: 'ذخیره شد ✓' }
+    hint: 'خالی = تنظیم اصلی. n هیچ‌وقت کمتر از تعداد لازم نمی‌شود.', del: 'حذف', add: '+ پیام جدید', save: 'ذخیره تنظیمات', saved: 'ذخیره شد ✓' }
 };
 const CHECKS = ['enabled', 'autoSend', 'sound'];
-const NUMBERS = { threshold: 1, windowSec: 5, cooldownMin: 0, delayMin: 0, delayMax: 0 };
+const NUMBERS = { lastN: 1, threshold: 1, windowSec: 5, cooldownMin: 0, delayMin: 0, delayMax: 0 };
 const $ = s => document.querySelector(s);
 let lang = 'en', theme = 'dark';
 
 const row = (key, input) => `<label><span data-t="${key}"></span>${input}</label>`;
+const tile = (k, min, attr) => `<label class="tile"><span data-t="${k}"></span><input type="number" ${attr} min="${min}"></label>`;
 $('#switches').innerHTML = CHECKS.map(k => row(k, `<input type="checkbox" id="${k}">`)).join('');
-$('#main').innerHTML = Object.entries(NUMBERS).map(([k, min]) => row(k, `<input type="number" id="${k}" min="${min}">`)).join('');
+$('#main').innerHTML = Object.entries(NUMBERS).map(([k, min]) => tile(k, min, `id="${k}"`)).join('');
 
 function paint() {
   const root = document.documentElement;
@@ -32,17 +33,26 @@ function paint() {
 function addRule(rule = { on: true, phrases: '', reply: '' }) {
   const box = document.createElement('div');
   box.className = 'card rule';
-  box.innerHTML = row('on', '<input type="checkbox" class="on">')
+  const fresh = !rule.phrases;
+  box.innerHTML = '<div class="head"><button class="open"><b class="chip" dir="auto"></b><span class="sum" dir="auto"></span></button><input type="checkbox" class="on"></div><div class="body">'
     + row('phrases', '<input class="text phrases" dir="auto">')
     + row('reply', '<input class="text reply" dir="auto">')
-    + '<details><summary data-t="advanced"></summary><small data-t="hint"></small>'
-    + Object.entries(NUMBERS).map(([k, min]) => row(k, `<input type="number" class="${k}" min="${min}">`)).join('')
-    + '</details><button data-t="del"></button>';
+    + '<details><summary data-t="advanced"></summary><small data-t="hint"></small><div class="grid">'
+    + Object.entries(NUMBERS).map(([k, min]) => tile(k, min, `class="${k}"`)).join('')
+    + '</div></details><button class="del" data-t="del"></button></div>';
+  const head = () => {
+    box.querySelector('.chip').textContent = box.querySelector('.reply').value || '?';
+    box.querySelector('.sum').textContent = box.querySelector('.phrases').value;
+  };
   box.querySelector('.on').checked = rule.on;
   box.querySelector('.phrases').value = rule.phrases;
   box.querySelector('.reply').value = rule.reply;
   Object.keys(NUMBERS).forEach(k => box.querySelector('.' + k).value = rule[k] ?? '');
-  box.querySelector('button').onclick = () => box.remove();
+  box.querySelector('.del').onclick = () => box.remove();
+  box.querySelector('.open').onclick = () => box.classList.toggle('expanded');
+  box.oninput = head;
+  box.classList.toggle('expanded', fresh);
+  head();
   $('#rules').append(box);
   paint();
 }

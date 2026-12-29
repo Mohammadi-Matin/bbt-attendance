@@ -2,7 +2,7 @@
   const MSG = '[data-test="chatUserMessageText"], [data-test="messageContent"]';
   const seen = new WeakSet();
   const startedAt = Date.now();
-  let cfg = upgrade({ ...DEFAULTS }), hits = {}, last = {}, timers = {};
+  let cfg = upgrade({ ...DEFAULTS }), last = {}, timers = {};
 
   const clean = t => t.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ')
     .replace(/[!؟?,،🌹🙏❤️]/gu, '').replace(/[＋➕]/g, '+').replace(/^\++$/, '+').replace(/\s+/g, ' ').trim().replace(/^\++$/, '+');
@@ -14,7 +14,6 @@
   chrome.storage.onChanged.addListener(changes => {
     if (Object.keys(changes).every(k => k === 'lang' || k === 'theme')) return;
     Object.values(timers).forEach(clearTimeout);
-    hits = {}; last = {};
     chrome.storage.local.get(DEFAULTS, v => { cfg = upgrade(v); });
   });
 
@@ -49,22 +48,36 @@
     timers[i] = setTimeout(() => send(rule.reply), delay * 1000);
   }
 
+  const arrived = new WeakMap(); // زمان رسیدن هر پیام (0 = تاریخچه)
+  let hadMessages = false, openedAt = 0;
+
   new MutationObserver(() => {
-    document.querySelectorAll(MSG).forEach(el => {
-      if (seen.has(el)) return;
-      seen.add(el);
-      const now = Date.now();
-      if (!cfg.enabled || now - startedAt < 20000) return;
-      // فهرست خالی (گلوله بدون متن) هم نقطه حساب می‌شود
+    const list = [...document.querySelectorAll(MSG)];
+    const now = Date.now();
+    // وقتی چت تازه باز می‌شود، پیام‌های موجود تاریخچه‌اند
+    if (list.length && !hadMessages) openedAt = now;
+    hadMessages = list.length > 0;
+    const history = now - startedAt < 20000 || now - openedAt < 3000;
+    const fresh = list.filter(el => !seen.has(el));
+    fresh.forEach(el => { seen.add(el); arrived.set(el, history ? 0 : now); });
+    if (!cfg.enabled || history || !fresh.length) return;
+
+    const ruleOf = el => {
+      // فهرست خالی (گلوله بدون متن) یعنی مثبت
       const text = clean(el.textContent) || (el.querySelector('li') ? '+' : '');
-      const i = cfg.rules.findIndex(r => r.on && r.reply && matches(r, text));
-      if (i < 0) return;
-      hits[i] = (hits[i] || []).filter(t => now - t < opt(cfg.rules[i], 'windowSec') * 1000);
-      hits[i].push(now);
-      if (hits[i].length >= opt(cfg.rules[i], 'threshold') && now - (last[i] || 0) > opt(cfg.rules[i], 'cooldownMin') * 60000) {
-        last[i] = now;
-        hits[i] = [];
-        trigger(cfg.rules[i], i);
+      return cfg.rules.find(r => r.on && r.reply && matches(r, text));
+    };
+    new Set(fresh.map(ruleOf).filter(Boolean)).forEach(rule => {
+      const need = opt(rule, 'threshold');
+      const n = Math.max(opt(rule, 'lastN'), need); // n هیچ‌وقت کمتر از تعداد لازم نیست
+      const count = list.slice(-n).filter(el => {
+        const t = arrived.get(el);
+        return t && now - t < opt(rule, 'windowSec') * 1000 && ruleOf(el) === rule;
+      }).length;
+      const key = rule.phrases;
+      if (count >= need && now - (last[key] || 0) > opt(rule, 'cooldownMin') * 60000) {
+        last[key] = now;
+        trigger(rule, key);
       }
     });
   }).observe(document.body, { childList: true, subtree: true });
@@ -89,7 +102,7 @@
     const ok = enabled && list.length && input;
     const lastText = list.length ? (list[list.length - 1].textContent.trim().slice(0, 30) || (list[list.length - 1].querySelector('li') ? '+' : '---')) : '---';
     badge.style.background = !enabled ? '#666' : ok ? '#17803d' : '#b45309';
-    badge.textContent = (enabled ? (en ? 'Buddy on' : 'دستیار فعال') : (en ? 'Buddy off' : 'دستیار خاموش'))
+    badge.textContent = (enabled ? (en ? 'Echo on' : 'اکو روشن') : (en ? 'Echo off' : 'اکو خاموش'))
       + (en ? '\nMessages seen: ' : '\nپیام‌های دیده‌شده: ') + list.length
       + (en ? '\nLast: ' : '\nآخرین پیام: ') + lastText
       + (en ? '\nChat box: ' : '\nکادر چت: ') + (input ? (en ? 'found' : 'پیدا شد') : (en ? 'not found' : 'پیدا نشد'));

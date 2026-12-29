@@ -1,7 +1,7 @@
 const PLUS = { on: true, phrases: '+، مثبت', reply: '+' };
 const DEFAULTS = {
   lang: 'en', theme: 'dark', plusAdded: false, enabled: true, autoSend: true, sound: true,
-  threshold: 5, windowSec: 60, cooldownMin: 10, delayMin: 8, delayMax: 25,
+  lastN: 10, threshold: 5, windowSec: 60, cooldownMin: 10, delayMin: 8, delayMax: 25,
   rules: [
     { on: true, phrases: '.', reply: '.' }, PLUS,
     { on: true, phrases: 'سلام، سلام استاد، درود', reply: 'سلام' },
