@@ -19,7 +19,7 @@ h1{font-size:clamp(30px,6vw,46px);line-height:1.5;margin:0 0 10px}
 p{color:var(--muted);margin:0 0 26px}
 .btn{display:inline-block;padding:10px 26px;border-radius:6px;background:var(--a);color:#08231a;font-weight:700;text-decoration:none}
 .btn:hover{filter:brightness(1.08)}
-.chat{background:var(--paper);color:#27333d;border:1px solid var(--line);border-radius:10px;padding:14px;transform:rotate(-1.2deg)}
+.chat{background:var(--paper);color:#27333d;border:1px solid var(--line);border-radius:10px;padding:14px;transform:rotate(-1.2deg);animation:sway 7s ease-in-out infinite alternate}
 .msg{display:flex;gap:10px;margin:8px 0;animation:in .4s both}
 .msg i{flex:none;width:30px;height:30px;border-radius:50%;background:#2c4a8a}
 .msg b{display:block;font-size:12px;line-height:1.6}
@@ -29,13 +29,14 @@ p{color:var(--muted);margin:0 0 26px}
 .msg.me{animation-delay:2.8s}.msg.me i{background:#1f8a5b}.msg.me span{background:#d9f3e6}
 h2{font-size:18px;border-top:1px solid var(--line);padding-top:28px}
 ol{padding-inline-start:22px}li{margin:4px 0}code{direction:ltr;unicode-bidi:isolate}
+.tab{display:flex;width:fit-content;margin:28px auto 0;padding:8px 22px;border:1px solid var(--line);border-radius:999px;color:var(--a);text-decoration:none;font-weight:700;transition:transform .2s,border-color .2s}
+.tab:hover{transform:translateY(-3px);border-color:var(--a)}
 small{display:block;color:var(--muted);margin:32px 0}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media(max-width:640px){.hero{grid-template-columns:1fr;padding:34px 0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
-/* موشن */
+
 h1{width:fit-content;background:linear-gradient(var(--a),var(--a)) right bottom/0 4px no-repeat;animation:line .8s .5s ease-out forwards}
 .msg i{animation:pop .5s cubic-bezier(.3,1.8,.5,1) both;animation-delay:inherit}
 .me span{display:grid}.me em{grid-area:1/1;font-style:normal}
@@ -43,7 +44,6 @@ h1{width:fit-content;background:linear-gradient(var(--a),var(--a)) right bottom/
 .typing u{width:6px;height:6px;border-radius:50%;background:#1f8a5b;animation:hop .6s infinite alternate}
 .typing u:nth-child(2){animation-delay:.2s}.typing u:nth-child(3){animation-delay:.4s}
 .sent{animation:in .35s 4s both}
-.chat{animation:sway 7s ease-in-out infinite alternate}
 @keyframes line{to{background-size:100% 4px}}
 @keyframes pop{from{transform:scale(0)}}
 @keyframes hop{to{transform:translateY(-4px);opacity:.4}}
@@ -64,17 +64,23 @@ h1{width:fit-content;background:linear-gradient(var(--a),var(--a)) right bottom/
   <h2>نصب</h2>
     <ol>
       <li>فایل دانلودشده را Extract کن.</li>
-      <li>آدرس <code>chrome://extensions</code> را باز کن.</li>
+      <li>آدرس <code>chrome://extensions</code> (در کروم) یا <code>edge://extensions</code> (در Edge) را باز کن.</li>
       <li>گزینه Developer mode را روشن کن.</li>
       <li>دکمه Load unpacked را بزن و پوشه <code>classy</code> را انتخاب کن.</li>
       <li>صفحه کلاس را رفرش کن.</li>
     </ol>
+  <a class="tab" href="guide.html">آموزش استفاده ←</a>
   <small>ارسال خودکار حضور ممکن است طبق قوانین دانشگاهت تخلف باشد. مسئولیت استفاده با خودت است.</small>
 </main>
 <script>
 const b = document.getElementById('theme'), root = document.documentElement;
+const apply = light => { root.classList.toggle('light', light); b.textContent = light ? '☾' : '☀'; };
+try { apply(localStorage.getItem('theme') === 'light'); } catch {}
 b.onclick = () => {
-  const flip = () => b.textContent = root.classList.toggle('light') ? '☾' : '☀';
+  const flip = () => {
+    apply(!root.classList.contains('light'));
+    try { localStorage.setItem('theme', root.classList.contains('light') ? 'light' : 'dark'); } catch {}
+  };
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return flip();
   const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
